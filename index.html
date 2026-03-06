@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Dumb Bubble Chart</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    body {
+      font-family: system-ui, sans-serif;
+      max-width: 800px;
+      margin: 40px auto;
+      padding: 20px;
+    }
+    #status { color: #666; margin-bottom: 10px; }
+    canvas { background: #fafafa; border-radius: 8px; }
+  </style>
+</head>
+<body>
+  <h1>Bubble Chart Demo</h1>
+  <div id="status">Loading...</div>
+  <canvas id="chart"></canvas>
+
+  <script>
+    // Fake API endpoint - swap this URL for your real one
+    const API_URL = 'https://jsonplaceholder.typicode.com/posts';
+
+    fetch(API_URL)
+      .then(r => r.json())
+      .then(data => {
+        document.getElementById('status').textContent = `Loaded ${data.length} items`;
+
+        // Transform API data into bubble format
+        // Adjust this mapping to match your actual data shape
+        const bubbles = data.slice(0, 20).map((item, i) => ({
+          x: item.userId * 10,           // x position
+          y: item.id,                     // y position
+          r: (item.title.length % 15) + 5 // bubble radius
+        }));
+
+        new Chart(document.getElementById('chart'), {
+          type: 'bubble',
+          data: {
+            datasets: [{
+              label: 'Posts by User',
+              data: bubbles,
+              backgroundColor: 'rgba(54, 162, 235, 0.5)',
+              borderColor: 'rgba(54, 162, 235, 1)',
+              borderWidth: 1
+            }]
+          },
+          options: {
+            scales: {
+              x: { title: { display: true, text: 'User ID (x10)' }},
+              y: { title: { display: true, text: 'Post ID' }}
+            },
+            plugins: {
+              tooltip: {
+                callbacks: {
+                  label: (ctx) => `Post ${ctx.raw.y}: radius ${ctx.raw.r}`
+                }
+              }
+            }
+          }
+        });
+      })
+      .catch(err => {
+        document.getElementById('status').textContent = `Error: ${err.message}`;
+      });
+  </script>
+</body>
+</html>
